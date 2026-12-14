@@ -29,6 +29,9 @@ const includes = [
   'dist/extension.js',
   'dist/viewer.js',
   'dist/worker.js',
+  'dist/jsonWorker.js',
+  'dist/jsonViewer.js',
+  'samples/demo.jsonl.gz',
   'samples/demo.warc.gz',
   'samples/demo.analysis.jsonl',
 ];

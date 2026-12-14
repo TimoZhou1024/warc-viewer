@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
-import { randomBytes } from 'node:crypto';
+import { ArchiveDocument, local, locale, stopWorker, webviewHtml } from './hostUtils';
+import { registerJsonViewer, isDataset } from './jsonEditor';
 import { basename, join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { pruneCache } from './storage';
@@ -8,7 +9,6 @@ import {
   errorText,
   sanitizeRequest,
   sanitizeFields,
-  type Locale,
   type Task,
   type Event,
   type FieldMap,
@@ -21,60 +21,6 @@ const viewType = 'warcViewer.archive';
 const archiveFilters = {
   WARC: ['warc', 'warc.gz', 'warc.wet', 'warc.wet.gz', 'warc.wat', 'warc.wat.gz', 'gz', 'wet', 'wat'],
 };
-const local = (uri: vscode.Uri) => {
-  if (uri.scheme !== 'file' && !(uri.scheme === 'vscode-remote' && vscode.env.remoteName))
-    throw new Error('WARC Viewer requires a file on the workspace host.');
-  return uri.fsPath;
-};
-function locale(uri?: vscode.Uri): Locale {
-  const config = vscode.workspace.getConfiguration('warcViewer', uri);
-  const choice = config.get<string>('interfaceLanguage', 'auto');
-  return (choice === 'auto' ? vscode.env.language : choice).toLowerCase().startsWith('zh')
-    ? 'zh-CN'
-    : 'en';
-}
-function webviewHtml(view: vscode.Webview, root: vscode.Uri, lang: Locale, test: boolean) {
-  const nonce = randomBytes(18).toString('hex');
-  const resource = (...parts: string[]) =>
-    view.asWebviewUri(vscode.Uri.joinPath(root, ...parts)).toString();
-  return (
-    '<!DOCTYPE html><html lang="' +
-    lang +
-    '"><head><meta charset="UTF-8">' +
-    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src ' +
-    view.cspSource +
-    '; style-src ' +
-    view.cspSource +
-    "; script-src 'nonce-" +
-    nonce +
-    "'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';\">" +
-    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>WARC Viewer</title>' +
-    '<link rel="stylesheet" href="' +
-    resource('media', 'viewer.css') +
-    '"></head><body' +
-    (test ? ' data-host-test="true"' : '') +
-    '>' +
-    '<div id="app"></div><script nonce="' +
-    nonce +
-    '" src="' +
-    resource('dist', 'viewer.js') +
-    '"></script></body></html>'
-  );
-}
-function stopWorker(worker: Worker | undefined) {
-  if (!worker) return;
-  worker.postMessage({ type: 'close' });
-  const timeout = setTimeout(() => void worker.terminate(), 2000);
-  worker.once('exit', () => clearTimeout(timeout));
-}
-
-class ArchiveDocument implements vscode.CustomDocument {
-  readonly disposables: vscode.Disposable[] = [];
-  constructor(readonly uri: vscode.Uri) {}
-  dispose() {
-    for (const d of this.disposables.splice(0)) d.dispose();
-  }
-}
 class Provider implements vscode.CustomReadonlyEditorProvider<ArchiveDocument> {
   readonly sample: vscode.Uri;
   readonly cacheDir: string;
@@ -331,6 +277,7 @@ class Provider implements vscode.CustomReadonlyEditorProvider<ArchiveDocument> {
 }
 export function activate(context: vscode.ExtensionContext) {
   const provider = new Provider(context);
+  const openJsonl = registerJsonViewer(context, provider.testEvents);
   const open = async (uri?: vscode.Uri) => {
     if (!uri)
       uri = (
@@ -340,6 +287,7 @@ export function activate(context: vscode.ExtensionContext) {
           filters: archiveFilters,
         })
       )?.[0];
+    if (uri && isDataset(uri)) return openJsonl(uri);
     if (uri) await vscode.commands.executeCommand('vscode.openWith', uri, viewType, { preview: false });
   };
   context.subscriptions.push(

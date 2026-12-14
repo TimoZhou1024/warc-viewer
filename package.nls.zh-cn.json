@@ -1,12 +1,14 @@
 {
-  "description": "流式浏览和筛选 WARC / WARC.GZ，检查 HTTP 与 HTML，并排对照 Common Crawl 记录、抽取正文和清洗结果。",
-  "virtual": "请打开本地、WSL 或 Remote SSH 主机上的归档文件。",
+  "description": "流式浏览 WARC、WARC.GZ、JSONL 和 JSONL.GZ，检查原始 HTML，对照抽取与清洗正文，按质量、语言和 token 数筛选并导出数据。",
+  "openJsonl": "打开 JSONL 数据集…",
+  "sampleJsonl": "打开 JSONL 示例数据集",
+  "virtual": "请打开本地、WSL 或 Remote SSH 主机上的文件。",
   "open": "打开归档…",
   "sample": "打开示例归档",
   "clearCache": "清除已保存的索引",
-  "pageSize": "每页显示的记录数量。",
-  "previewKiB": "每条记录的预览上限和每列分析文本的大小上限（KiB）。重新打开归档生效。",
-  "cacheIndex": "在工作区主机的扩展存储中保存已完成的元数据索引。重新打开归档生效。可以用“清除已保存的索引”移除历史索引。",
-  "locale": "记录浏览器使用的语言。重新打开归档生效。",
-  "fields": "用点分隔的 JSON 路径映射字段，例如 { \"apo\": \"doc.extracted\", \"clean\": \"doc.final\", \"quality\": \"scores.q\" }。修改后请重新关联 JSONL 文件。"
+  "pageSize": "每页显示的记录数量，适用于 WARC 和独立 JSONL 浏览。",
+  "previewKiB": "每条记录的正文、JSON 原始行和分析文本各自的预览上限（KiB）。重新打开文件后生效。",
+  "cacheIndex": "在工作区主机上保存已完成的 WARC 元数据索引，重新打开后生效。独立 JSONL 数据集始终使用临时索引。",
+  "locale": "记录浏览器使用的语言。重新打开文件生效。",
+  "fields": "用点分隔的 JSON 路径映射字段，例如 { \"apo\": \"doc.extracted\", \"clean\": \"doc.final\", \"quality\": \"scores.q\" }。修改后请重新关联分析文件或重新打开独立数据集。"
 }

@@ -1,12 +1,14 @@
 {
-  "description": "Stream and search WARC / WARC.GZ captures, inspect HTTP and HTML, and compare extracted and cleaned text alongside Common Crawl records.",
-  "virtual": "Open archives on a local disk, in WSL, or on a Remote SSH host.",
+  "description": "Browse WARC, WARC.GZ, JSONL and JSONL.GZ. Filter datasets, inspect HTML, compare extracted and cleaned text, and export matching rows.",
+  "openJsonl": "Open JSONL Dataset…",
+  "sampleJsonl": "Open Sample JSONL Dataset",
+  "virtual": "Open a file on a local disk, in WSL, or on a Remote SSH host.",
   "open": "Open Archive…",
   "sample": "Open Sample Archive",
   "clearCache": "Clear Saved Indexes",
-  "pageSize": "Records displayed per page.",
-  "previewKiB": "Maximum KiB previewed per payload and per analysis text. Reopen the archive to apply.",
-  "cacheIndex": "Save completed metadata indexes in the extension's storage on the workspace host. Reopen to apply. Use Clear Saved Indexes to remove old files.",
-  "locale": "Language of the record viewer. Reopen the archive to apply.",
-  "fields": "Map a field to a dotted JSON path, for example { \"apo\": \"doc.extracted\", \"clean\": \"doc.final\", \"quality\": \"scores.q\" }. Reattach the JSONL file after editing."
+  "pageSize": "Records per page in WARC and standalone JSONL views.",
+  "previewKiB": "Maximum preview size in KiB per payload, JSON line, or text field. Reopen the file to apply.",
+  "cacheIndex": "Save completed WARC metadata indexes on the workspace host. Reopen to apply. Standalone JSONL indexes are always temporary.",
+  "locale": "Language of the record viewer. Reopen the file to apply.",
+  "fields": "Map a field to a dotted JSON path, for example { \"apo\": \"doc.extracted\", \"clean\": \"doc.final\", \"quality\": \"scores.q\" }. Reattach the analysis or reopen the standalone dataset after editing."
 }

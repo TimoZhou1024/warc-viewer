@@ -8,6 +8,9 @@
 !media/viewer.css
 !dist/extension.js
 !dist/worker.js
+!dist/jsonWorker.js
+!dist/jsonViewer.js
+!samples/demo.jsonl.gz
 !dist/viewer.js
 !samples/demo.warc.gz
 !samples/demo.analysis.jsonl

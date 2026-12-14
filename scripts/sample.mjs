@@ -169,3 +169,131 @@ for (let i = 1; i <= 16; i++) {
 }
 writeFileSync(join(dir, 'demo.warc.gz'), Buffer.concat(records));
 writeFileSync(join(dir, 'demo.analysis.jsonl'), results.map((r) => JSON.stringify(r)).join('\n') + '\n');
+
+// Standalone dataset. No archive, record IDs or sidecar file are needed.
+const observations = [
+  [
+    'zh',
+    '潮间带观察手记',
+    '溪口站',
+    '退潮两小时后，浅水洼里还能看到小鱼。岩石背面的水温比向阳处低了三度。\n\n我们标出三条样线，每隔十五分钟记录水温和盐度。黄昏再来时，第一条样线已经没入海水，第二条样线旁留下了细碎的贝壳。',
+    0.94,
+    0.08,
+    87,
+  ],
+  [
+    'en',
+    'When the flowers open',
+    'Orchard',
+    'At sunset the white petals began to unfold. By midnight they were fully open.\n\nWe returned at dawn and found three fresh pollen trails along the edge of each flower.',
+    0.91,
+    0.03,
+    44,
+  ],
+  ['zh', '站点导航与往期目录', '溪口站', '', 0.13, 0.88, 0],
+  [
+    'fr',
+    'Le lac à l’aube',
+    'Les Pins',
+    'Le vent se lève sur la rive nord. Les roseaux dessinent une ligne claire sur l’eau.',
+    0.81,
+    0,
+    24,
+  ],
+  [
+    'zh',
+    '雨后溪谷的苔藓',
+    '云岭站',
+    '昨夜一场雨，木栈道旁的苔藓变得柔软。轻轻拨开针叶，可以看见细小的孢蒴。',
+    0.89,
+    0.06,
+    38,
+  ],
+  [
+    'en',
+    'Measuring the tree line',
+    'High ridge',
+    'We counted saplings on the north slope and marked the uppermost birch. Its position was unchanged from last year.',
+    0.85,
+    0.12,
+    26,
+  ],
+  [
+    'ja',
+    '朝の干潟',
+    '河口',
+    '潮が引くと、小さな足跡が見えた。双眼鏡で水鳥の群れを観察した。',
+    0.92,
+    0.02,
+    33,
+  ],
+  [
+    'zh',
+    '迁徙季的第一群雁',
+    '北岸站',
+    '清晨六点，第一群雁从北面飞过来。它们在芦苇荡上空盘旋，几分钟后才落到水面。',
+    0.96,
+    0.04,
+    43,
+  ],
+  [
+    'es',
+    'El río al anochecer',
+    'Ribera',
+    'La corriente baja lentamente. Entre las piedras quedan pequeñas islas de arena.',
+    0.83,
+    0.07,
+    22,
+  ],
+  [
+    'en',
+    'Reading the tide gauge',
+    'Seaside',
+    'A new mark appeared below the old bridge. The gauge read 1.3 m at noon, just before the wind turned west.',
+    0.79,
+    0.17,
+    29,
+  ],
+  [
+    'zh',
+    '沿海沙丘上的新芽',
+    '南湾站',
+    '我们沿着上周埋下的标记线走了三百米。九丛草已经发芽，其中两丛的叶片上还留着水珠。',
+    0.87,
+    0.03,
+    48,
+  ],
+  [
+    'en',
+    'A path through reeds',
+    'South marsh',
+    'Two narrow tracks run through the reeds. One ends at a small inlet. The other turns back towards the trees.',
+    0.73,
+    0.26,
+    28,
+  ],
+];
+const dataset = Array.from({ length: 72 }, (_, i) => {
+  const [language, title, station, body, quality, duplicate, tokens] =
+    observations[i % observations.length];
+  const day = Math.floor(i / observations.length) + 1;
+  const text =
+    day === 1 || !body
+      ? body
+      : body + '\n\n' + (language === 'zh' ? '观察日记 · 第 ' + day + ' 天' : 'Field log · Day ' + day);
+  return {
+    title,
+    language,
+    quality_score: +Math.max(0, quality - 0.04 * (day - 1)).toFixed(2),
+    duplicate_ratio: Math.min(1, +(duplicate + 0.03 * (day - 1)).toFixed(2)),
+    token_count: tokens + (text && day > 1 ? 6 : 0),
+    text,
+    filter_reason: body ? [] : ['duplicate_navigation', 'too_short'],
+    metadata: { station, date: '2026-06-0' + day, collection: 'Field notes' },
+    url: 'https://notes.example.org/day/' + day + '/entry/' + ((i % observations.length) + 1),
+  };
+});
+writeFileSync(
+  join(dir, 'demo.jsonl.gz'),
+  gzipSync(dataset.map((r) => JSON.stringify(r)).join('\n') + '\n'),
+);

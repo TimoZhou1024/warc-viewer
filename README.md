@@ -1,8 +1,8 @@
 # WARC Viewer
 
-Inspect web captures without unpacking an entire archive. Open a Common Crawl file, narrow the list to HTML responses, and compare the captured page with the text that survived your cleaning pipeline.
+Browse large web archives and JSON Lines datasets in VS Code. Open a Common Crawl file to compare HTML with extracted and cleaned text, or browse a standalone `.jsonl.gz` file to find and export records by language, quality, duplication and token count.
 
-在 VS Code 里逐条浏览 WARC 归档，筛选网页记录，并排查看 HTML、APO 抽取正文和清洗结果。中文使用说明见下方。
+在 VS Code 里流式浏览 WARC 和 JSONL 数据集。右键点击 `.jsonl.gz`，选择 **WARC Viewer: 打开 JSONL 数据集…** 即可独立浏览。打开 `.warc.gz` 后点 **关联 JSONL**，可以并排查看 HTML、APO 抽取正文和清洗结果。中文说明见下方。
 
 ## Try it in a minute
 
@@ -11,7 +11,28 @@ Inspect web captures without unpacking an entire archive. Open a Common Crawl fi
 3. Select record 3. Its cleaned text is intentionally empty. The filter reason and the zero token count come from the sample analysis file.
 4. Open your own `.warc.gz` or `.warc` from Explorer. If another editor handles the file, choose **Reopen Editor With… → WARC Viewer** or run **WARC Viewer: Open Archive…**.
 
-VS Code desktop 1.106 or newer is required. The extension uses VS Code's bundled Node.js runtime. It needs no local Python installation, external database, service or API key.
+VS Code desktop 1.101.0 or newer is required, including 1.103.1. The extension uses VS Code's bundled Node.js runtime. It needs no local Python installation, external database, service or API key.
+
+## Browse JSONL without an archive
+
+Run **WARC Viewer: Open Sample JSONL Dataset** for 72 synthetic examples. To open your own file, right-click `.jsonl`, `.ndjson`, `.jsonl.gz` or `.ndjson.gz` in Explorer and choose **WARC Viewer: Open JSONL Dataset…**. You can also use **Open With… → WARC Viewer · JSONL**. Your default editor stays unchanged. To make it the default for compressed JSON Lines only, merge these two entries into your existing VS Code settings.
+
+```json
+{
+  "workbench.editorAssociations": {
+    "*.jsonl.gz": "warcViewer.jsonl",
+    "*.ndjson.gz": "warcViewer.jsonl"
+  }
+}
+```
+
+- **Search** matches a case-insensitive substring of the original JSON line, including field names and escape sequences. Each new query reads the indexed rows. For an exact location, enter the original one-based line number. No URL or WARC record ID is required.
+- **Ranges** applies inclusive minimums and maximums to quality, duplication and token count. Missing values do not pass numeric bounds. Use the filter-reason menu to isolate flagged records. In the sample, language `zh`, minimum quality `0.85`, maximum duplication `0.1` and at least `30` tokens yield seven rows.
+- **Columns** lets you pick up to 12 fields in selection order. The table discovers up to 192 fields, including nested keys up to six levels deep. Use the sliders to override detected metric and text paths. Applying a new mapping rebuilds the temporary index.
+- **Formatted JSON**, **Text** and **Raw line** show the selected row. Text mode supports strings, lists of strings and chat messages with a string `content` property. Pick a different text field using the dropdown. Formatting preserves source numbers, including large integer IDs. Very large or deeply nested previews fall back to source text.
+- **Export** becomes available once indexing finishes. It saves all matching valid rows, across every page, as JSONL or JSONL.GZ. The detail toolbar saves a single JSON record. Full exports keep the original values and field order, remove a leading file BOM and use LF line endings. Preview limits do not truncate exports.
+
+Supply UTF-8 with one JSON value per line. Empty lines are ignored. Invalid UTF-8, malformed JSON and lines over 16 MiB are skipped and counted with sample line numbers. An incomplete gzip stream disables bulk export. Plain files are read by offset. For gzip, a temporary SQLite file on the workspace host stores compressed blocks of valid rows so that later selections do not repeatedly inflate the whole file. Allow temporary disk space for these blocks and the index. They are released on close and rebuilt on reopen, independently of the WARC cache setting.
 
 ## Find a capture
 
@@ -69,7 +90,7 @@ The extension displays supplied results. It does not run APO, tokenize, deduplic
 ## Large files and remote workspaces
 
 - Background indexing streams WARC content into a metadata-only SQLite index. Pause and resume while browsing the records already indexed. A damaged archive stops the scan and reports the failure. Rebuild after replacing or repairing a file.
-- Supported names include `.warc`, `.warc.gz`, `.warc.wet[.gz]` and `.warc.wat[.gz]`. The scanner recognizes WARC 1.0 and 1.1. It uses physical offsets for uncompressed records and gzip member offsets plus inner positions for compressed records. A single gzip member spanning many records can require replay from the member start. Plain JSONL is faster for random lookups than JSONL.GZ, which is reread from its start.
+- Supported names include `.warc`, `.warc.gz`, `.warc.wet[.gz]` and `.warc.wat[.gz]`. The scanner recognizes WARC 1.0 and 1.1. It uses physical offsets for uncompressed records and gzip member offsets plus inner positions for compressed records. A single gzip member spanning many records can require replay from the member start. When attaching analysis to a WARC, plain JSONL is faster for random lookups. Attached JSONL.GZ is reread from its start.
 - HTTP decoding supports chunked transfer, gzip, deflate and Brotli. Unsupported or corrupt encodings show a warning with stored bytes when possible. Header parsing is bounded to 128 KiB per WARC or HTTP header. WARC segments are listed individually.
 - With [Remote SSH](https://code.visualstudio.com/docs/remote/ssh), install the extension on the SSH host and open files there. The extension runs in the workspace extension host. The archive and metadata index stay there. Rows, selected previews and messages are sent to the VS Code client for display. There is no extension telemetry or external service. Virtual file providers and browser-only editors are unsupported.
 - Saved indexes contain URLs and capture metadata. They reside under the extension's storage directory on the workspace host. On reuse, the extension checks the path, file metadata and samples from both ends. It prunes older caches after seven days or when the total exceeds about 512 MiB. **WARC Viewer: Clear Saved Indexes** removes saved indexes. Close active editors first. Analysis data is linked for the current editor, without copying full result text into the persistent index.
@@ -78,13 +99,22 @@ The extension displays supplied results. It does not run APO, tokenize, deduplic
 | --- | --- | --- |
 | `warcViewer.pageSize` | `50` | 10 to 250 records per page |
 | `warcViewer.previewKiB` | `512` | 16 to 4096 KiB per text preview. Full exports ignore this cap. |
-| `warcViewer.cacheIndex` | `true` | Reuse completed metadata indexes. Set to `false` for temporary indexes. |
+| `warcViewer.cacheIndex` | `true` | Reuse completed WARC metadata indexes. Standalone JSONL indexes are always temporary. |
 | `warcViewer.interfaceLanguage` | `auto` | Follow VS Code, or choose `en` or `zh-CN` |
 | `warcViewer.analysisFields` | `{}` | Persistent JSON field mappings |
 
 Reopen the archive after changing settings, or reattach the analysis file after changing its field mappings.
 
 ## 中文使用说明
+
+### 独立浏览 JSONL
+
+1. 支持 VS Code 1.101.0 及以上版本，包含 1.103.1。运行 **WARC Viewer: 打开 JSONL 示例数据集**，或者在资源管理器中右键文件，选择 **WARC Viewer: 打开 JSONL 数据集…**。四种格式均可选用此编辑器。若希望双击压缩 JSONL 时默认打开，参考上面的 `workbench.editorAssociations` 设置。
+2. 按 `/` 搜索原始行，输入行号定位，用方向键翻阅。可搜索全部已索引的原始 JSON 内容，每次更换关键词需要扫描数据。点击 **选择列** 可显示嵌套字段。点击滑杆图标可指定自定义路径并重建临时索引。
+3. 示例中语言填 `zh`，展开 **数值筛选**，分别将质量分下限、重复度上限和 Tokens 下限设为 `0.85`、`0.1` 和 `30`，可筛出 7 行。选中一条记录后，点击 **正文** 阅读长文本，或切换 **格式化 JSON** 与 **原始行** 核对内容。
+4. 扫描完成后，点击 **导出** 保存跨页的全部匹配记录，支持 JSONL 和 JSONL.GZ。详情栏的下载按钮保存单条完整 JSON。空行、无效行和超过 16 MiB 的行会跳过。独立浏览压缩数据时会在工作区主机上临时保存分块压缩的有效记录及索引，关闭编辑器后释放。
+
+### 浏览 WARC 并关联分析结果
 
 1. 在命令面板运行 **WARC Viewer: 打开示例归档**。第一条可查看导航和页脚被删除的情况，第三条展示整页被过滤、正文为空和 token 数为零的情况。示例指标均为演示值。
 2. 双击 `.warc.gz` 或 `.warc`。扫描期间即可翻页或暂停。按 `/` 搜索 URL，用上下方向键切换记录。域名包含子域，状态码可用 `200` 或 `4xx`，语言可用 `zh` 或 `eng`。展开筛选后可以输入 `#42`、文件偏移量、`偏移量+成员内位置` 或记录 ID。

@@ -1433,3 +1433,378 @@ body.vscode-high-contrast-light tr[aria-selected='true'] {
   outline: 1px solid var(--focus);
   outline-offset: -1px;
 }
+
+/* Standalone JSON Lines dataset */
+.json-dataset .header-actions .control {
+  color: var(--fg);
+  margin-right: 2px;
+}
+.json-dataset .status {
+  min-width: 0;
+}
+.json-dataset .top {
+  gap: 12px;
+}
+.json-dataset .filename {
+  min-width: 0;
+}
+.json-dataset .export-menu {
+  min-width: 186px;
+  top: calc(100% + 5px);
+}
+.json-dataset .filter-main {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.json-dataset .q {
+  flex: 1 1 300px;
+}
+.json-dataset .language {
+  flex: 0 1 130px;
+}
+.json-dataset .line-number {
+  flex: 0 1 105px;
+}
+.dataset-reason {
+  flex: 0 0 auto;
+  max-width: 168px;
+}
+.json-dataset .filter-advanced {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+  padding: 10px 0 2px;
+}
+.range-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: var(--small);
+}
+.range-label {
+  flex: none;
+  color: var(--muted);
+}
+.range-group .input {
+  flex: 1;
+  height: 27px;
+}
+.json-dataset .input:has([aria-invalid='true']) {
+  border-color: var(--red);
+}
+.range-warning {
+  font-size: var(--small);
+  color: var(--red);
+  padding: 6px 0 0;
+}
+.dataset-table .line-marker {
+  width: 79px;
+  text-align: right;
+  color: var(--muted);
+}
+.dataset-table td.line-marker,
+.dataset-table th.line-marker {
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.dataset-table th.line-marker {
+  background: var(--shade);
+}
+.dataset-table tbody tr:hover .line-marker {
+  background: var(--shade);
+}
+.dataset-table tbody tr[aria-selected='true'] .line-marker {
+  background: color-mix(in srgb, var(--blue) 15%, var(--bg));
+  color: var(--blue);
+}
+.dataset-table .link-dot {
+  width: 5px;
+  height: 5px;
+  vertical-align: middle;
+}
+.dataset-table th:not(.line-marker) {
+  font-family: var(--mono);
+  font-size: var(--small);
+}
+.dataset-table td.j-title {
+  font-weight: 550;
+  font-size: 0.98rem;
+}
+.dataset-table td:is(.j-text, .j-apo, .j-clean, .j-url) {
+  font-size: 0.96rem;
+  color: color-mix(in srgb, var(--fg) 84%, var(--muted));
+}
+.dataset-table td.j-language {
+  font: var(--small) var(--mono);
+  color: var(--blue);
+}
+.dataset-table :is(.j-quality, .j-duplicate, .j-tokens, .j-number) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dataset-table td.j-quality:not(.muted) {
+  color: var(--green);
+}
+.dataset-table td.j-reason:not(.muted) {
+  color: var(--yellow);
+}
+.dataset-table td.muted {
+  color: var(--muted);
+}
+.json-inspector .tabs {
+  flex: none;
+}
+.json-inspector .text-fields {
+  max-width: 36%;
+  height: 25px;
+  font-size: var(--small);
+}
+.json-row-info {
+  font-size: var(--small);
+  text-align: right;
+  flex: 1;
+  margin-left: auto;
+}
+.json-dataset .json-code {
+  font-size: var(--vscode-editor-font-size, 13px);
+  line-height: 1.68;
+  user-select: text;
+}
+.j-key {
+  color: var(--blue);
+}
+.j-string {
+  color: var(--green);
+}
+.j-number {
+  color: var(--yellow);
+}
+.j-bool {
+  color: var(--violet);
+}
+.json-code .j-number {
+  text-align: inherit;
+}
+.dataset-text {
+  max-width: 80ch;
+  font-size: 1.1rem;
+  line-height: 1.95;
+  padding: 8px 6px 20px;
+  user-select: text;
+}
+.json-columns {
+  max-height: min(75vh, 580px);
+  width: min(560px, 95vw);
+}
+.json-columns .mapping-body {
+  overflow: auto;
+}
+.column-search {
+  background: var(--input);
+  color: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 7px 9px;
+  width: 100%;
+}
+.column-search:focus-visible {
+  outline: 1px solid var(--focus);
+}
+.json-columns .mapping-body p {
+  font-size: var(--small);
+  margin: 9px 0;
+}
+.field-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 3px 8px;
+}
+.column-option {
+  font-size: var(--small);
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  gap: 7px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.column-option input {
+  accent-color: var(--blue);
+}
+.column-option:has(input:checked) {
+  background: color-mix(in srgb, var(--blue) 9%, var(--bg));
+}
+.column-option:hover {
+  background: var(--line);
+}
+.column-option b {
+  font-size: var(--small);
+  color: var(--blue);
+  margin-left: auto;
+}
+.column-option span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 930px) {
+  .json-dataset .filename {
+    display: none;
+  }
+  .json-dataset .header-actions .control .btn-label {
+    display: none;
+  }
+  .json-dataset .top {
+    gap: 8px;
+  }
+  .json-dataset .filter-advanced {
+    gap: 10px;
+  }
+  .range-group {
+    gap: 4px;
+  }
+  .range-group .input {
+    padding: 0 5px;
+  }
+  .dataset-reason {
+    max-width: 140px;
+  }
+}
+@media (max-width: 760px) {
+  .json-dataset .filter-main {
+    display: grid;
+    grid-template-columns: minmax(94px, 1fr) minmax(68px, 0.42fr) 32px 27px;
+    gap: 6px;
+  }
+  .json-dataset .filter-main .q {
+    grid-column: 1/3;
+    grid-row: 1;
+  }
+  .json-dataset .filter-main .language {
+    grid-column: 2/3;
+    grid-row: 2;
+    max-width: none;
+  }
+  .json-dataset .filter-main .dataset-reason {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 100%;
+    width: 100%;
+  }
+  .json-dataset .filter-main .line-number {
+    grid-column: 3/5;
+    grid-row: 2;
+  }
+  .json-dataset .filter-advanced {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .range-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 3px;
+  }
+  .range-label {
+    grid-column: 1/-1;
+  }
+  .json-dataset .progress-text {
+    display: block;
+  }
+  .json-dataset .top {
+    gap: 8px;
+  }
+  .json-dataset .header-actions .btn.control {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 570px) {
+  .json-dataset .brand strong {
+    display: none;
+  }
+  .json-dataset .top {
+    gap: 5px;
+  }
+  .json-dataset .json-inspector .detail-tools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 4px;
+  }
+  .json-dataset .json-inspector .actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .json-dataset .json-inspector .text-fields {
+    grid-column: 1/-1;
+    max-width: 100%;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .json-dataset .tabs {
+    gap: 9px;
+  }
+  .json-dataset .tab {
+    font-size: 11px;
+  }
+  .json-dataset .json-inspector .tabs {
+    height: 28px;
+  }
+  .json-dataset .actions .btn.icon-only {
+    width: 24px;
+  }
+  .json-dataset .filter-advanced {
+    grid-template-columns: auto;
+  }
+  .range-group {
+    grid-template-columns: 68px 1fr max-content 1fr;
+    gap: 6px;
+  }
+  .range-label {
+    grid-column: 1;
+  }
+  .json-dataset .header-actions .btn.primary .btn-label {
+    display: none;
+  }
+  .json-dataset .range {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .json-dataset .pager {
+    gap: 3px;
+  }
+}
+@media (max-width: 420px) {
+  .json-dataset .stats,
+  .json-dataset .brand {
+    display: none;
+  }
+  .json-dataset .status {
+    font-size: 11px;
+    overflow: hidden;
+  }
+  .json-dataset .header-actions {
+    gap: 0;
+  }
+  .json-dataset .top {
+    min-height: 40px;
+  }
+  .json-dataset .json-inspector .tabs {
+    overflow-x: auto;
+  }
+  .json-dataset .json-code {
+    font-size: 12px;
+  }
+}
+@media (max-height: 620px) {
+  .json-dataset {
+    overflow: auto;
+  }
+  .json-dataset .records {
+    min-height: 107px;
+  }
+  .json-dataset .inspector {
+    min-height: 155px;
+  }
+}

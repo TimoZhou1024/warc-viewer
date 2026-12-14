@@ -1,5 +1,6 @@
 import { gzipSync } from 'node:zlib';
-import { closeSync, mkdtempSync, openSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdtempSync, openSync, readSync, statSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { TestContext } from 'node:test';
 import { scanFile } from '../src/input';
@@ -8,8 +9,9 @@ import type { RecordRow } from '../src/types';
 
 export function directory(t: TestContext) {
   const path = mkdtempSync(resolve('.test', 'run-'));
-  t.after(() => {
-    rmSync(path, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
+  t.after(async () => {
+    // Let pending stream close callbacks release Windows handles between retries.
+    await rm(path, { recursive: true, force: true, maxRetries: 6, retryDelay: 120 });
   });
   return path;
 }

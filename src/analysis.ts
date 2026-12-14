@@ -4,7 +4,7 @@ import type { Analysis, FieldMap, FieldName } from './types';
 import { normalizeLang } from './warc';
 import { readRange, transformStream, collect } from './input';
 
-const ALIASES: Record<FieldName, string[]> = {
+export const ALIASES: Record<FieldName, string[]> = {
   recordId: [
     'warc_record_id',
     'warcRecordId',
@@ -18,7 +18,15 @@ const ALIASES: Record<FieldName, string[]> = {
   offset: ['offset', 'warc_offset', 'warc.offset', 'warc_record_offset'],
   innerOffset: ['innerOffset', 'inner_offset', 'warc.innerOffset'],
   url: ['url', 'uri', 'WARC-Target-URI', 'warc_target_uri', 'target_uri', 'warc.url'],
-  language: ['language', 'lang', 'language_code', 'metadata.language'],
+  language: [
+    'language',
+    'lang',
+    'language_code',
+    'metadata.language',
+    'metadata.lang',
+    'meta.language',
+    'meta.lang',
+  ],
   apo: ['apo_text', 'apo.text', 'apo', 'extracted_text', 'extracted', 'raw_text', 'text'],
   clean: ['clean_text', 'cleaned_text', 'clean.text', 'cleaned', 'clean', 'filtered_text', 'final_text'],
   duplicate: [
@@ -31,8 +39,23 @@ const ALIASES: Record<FieldName, string[]> = {
     'is_duplicate',
     'metrics.duplicate_ratio',
   ],
-  quality: ['quality_score', 'quality', 'score', 'metrics.quality_score', 'scores.quality'],
-  tokens: ['token_count', 'num_tokens', 'tokens', 'n_tokens', 'metrics.token_count'],
+  quality: [
+    'quality_score',
+    'quality',
+    'score',
+    'metrics.quality_score',
+    'scores.quality',
+    'metrics.quality',
+  ],
+  tokens: [
+    'token_count',
+    'num_tokens',
+    'tokens',
+    'n_tokens',
+    'metrics.token_count',
+    'stats.tokens',
+    'metadata.token_count',
+  ],
   reason: [
     'filter_reason',
     'filter_reasons',
@@ -45,6 +68,11 @@ const ALIASES: Record<FieldName, string[]> = {
   ],
 };
 const MAX_LINE = 16 * 1024 * 1024;
+const aliasPaths = new Map(
+  Object.values(ALIASES)
+    .flat()
+    .map((a) => [a, a.split('.')]),
+);
 export interface SidecarRow {
   key: string;
   line: number;
@@ -69,12 +97,14 @@ export function checkFile(file: string, before: FileStamp) {
     throw new Error('File changed on disk. Reopen the archive or reattach the JSONL file.');
 }
 
-function pick(data: unknown, field: FieldName, fields: FieldMap): unknown {
+export function pick(data: unknown, field: FieldName, fields: FieldMap): unknown {
   const path = fields[field];
   for (const alias of typeof path === 'string' && path.trim() ? [path.trim()] : ALIASES[field]) {
     let obj = data;
     const keys =
-      obj && typeof obj === 'object' && Object.hasOwn(obj, alias) ? [alias] : alias.split('.');
+      obj && typeof obj === 'object' && Object.hasOwn(obj, alias)
+        ? [alias]
+        : (aliasPaths.get(alias) ?? alias.split('.'));
     for (const key of keys) {
       if (obj === null || typeof obj !== 'object' || !Object.hasOwn(obj, key)) {
         obj = null;
@@ -85,7 +115,7 @@ function pick(data: unknown, field: FieldName, fields: FieldMap): unknown {
     if (obj != null && (typeof obj !== 'object' || Array.isArray(obj))) return obj;
   }
 }
-function value(x: unknown): string {
+export function value(x: unknown): string {
   if (x == null) return '';
   if (Array.isArray(x))
     return x

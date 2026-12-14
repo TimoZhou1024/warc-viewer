@@ -1,5 +1,13 @@
 # WARC Viewer changelog
 
+## 0.2.0
+
+- Browse JSONL, NDJSON and their gzip-compressed forms without opening a WARC file. Use Explorer or Open With to preserve your existing default editor.
+- Choose columns, inspect formatted JSON and long text, filter by language and numeric ranges, and save original rows across pages as JSONL or JSONL.GZ.
+- Navigate large gzip datasets with an editor-scoped block index. Inspect skipped line counts and pause or resume while indexing.
+- Run the bundled JSONL sample. WARC comparison and attached analysis remain available.
+- Lower the minimum VS Code version from 1.106.0 to 1.101.0, including 1.103.1.
+
 ## 0.1.0
 
 Initial release for VS Code desktop and workspace extension hosts.

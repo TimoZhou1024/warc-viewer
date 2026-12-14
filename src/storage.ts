@@ -71,7 +71,7 @@ export function pruneCache(dir: string, clearAll = false, exclude?: string) {
   return { removed, busy };
 }
 
-const languageGroups = [
+export const languageGroups = [
   'en eng',
   'zh zho chi cmn',
   'ja jpn',

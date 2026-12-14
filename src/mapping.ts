@@ -15,7 +15,7 @@ const paths: Record<FieldName, [string, string]> = {
   tokens: [pair('Token count', 'Token 数'), 'token_count'],
   reason: [pair('Filter reason', '过滤原因'), 'filter_reason'],
 };
-export function fieldDialog(post: (type: string, body?: object) => void) {
+export function fieldDialog(post: (type: string, body?: object) => void, dataset = false) {
   const modal = el('dialog', 'mapping');
   const head = el('div', 'mapping-heading');
   const title = pair('JSONL field mapping', 'JSONL 字段映射');
@@ -29,15 +29,21 @@ export function fieldDialog(post: (type: string, body?: object) => void) {
     el(
       'p',
       'muted',
-      pair(
-        'Use a JSON path such as doc.text. Blank fields use built-in aliases. Changes apply to this editor only.',
-        '填写 JSON 路径，例如 doc.text。留空时自动识别常用字段。修改仅对此编辑器生效。',
-      ),
+      dataset
+        ? pair(
+            'Map filters and text fields using paths such as metrics.score. Leave blank for automatic detection. Applying changes rebuilds the temporary index.',
+            '用 metrics.score 等路径指定筛选和正文字段。留空时自动识别。应用后会重新建立本次浏览的临时索引。',
+          )
+        : pair(
+            'Use a JSON path such as doc.text. Blank fields use built-in aliases. Changes apply to this editor only.',
+            '填写 JSON 路径，例如 doc.text。留空时自动识别常用字段。修改仅对此编辑器生效。',
+          ),
     ),
   );
   const grid = el('div', 'mapping-grid');
   const inputs = new Map<FieldName, HTMLInputElement>();
   for (const key of fieldNames) {
+    if (dataset && ['recordId', 'offset', 'innerOffset'].includes(key)) continue;
     const [name, placeholder] = paths[key];
     const item = el('label', 'map-field', name);
     const input = el('input', 'mono');
@@ -96,7 +102,7 @@ export function fieldDialog(post: (type: string, body?: object) => void) {
     open: () => {
       fill(current);
       modal.showModal();
-      inputs.get('recordId')?.focus();
+      inputs.get(dataset ? 'language' : 'recordId')?.focus();
     },
   };
 }
