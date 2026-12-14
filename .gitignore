@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.test/
+*.vsix
+*.log
+*.tmp
+*.sqlite*
+.DS_Store

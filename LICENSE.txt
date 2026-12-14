@@ -1,0 +1,23 @@
+WARC Viewer — Free Use License
+Version 1, December 2026
+
+Copyright © 2026 WARC Viewer publisher. All rights reserved.
+
+The publisher grants you a non-exclusive, worldwide, royalty-free license
+to install and run unmodified copies of WARC Viewer on systems you own,
+operate, or administer, for personal, research, educational, and internal
+business use. You may make copies as needed for installation and backup.
+
+This license does not grant permission to modify, sublicense, redistribute,
+resell, or publicly host copies of the extension. You may share a link to
+the publisher's official Marketplace listing. These terms do not limit
+rights that applicable law makes non-waivable.
+
+This license applies to the extension only. It does not grant any rights
+to archived websites or other third-party content. The publisher claims
+no rights to your archives, analysis results, or exported data.
+
+The extension is provided as is, without warranties of any kind, to the
+extent permitted by applicable law. The publisher is not responsible for
+loss or damage resulting from use of the extension to the extent permitted
+by applicable law.

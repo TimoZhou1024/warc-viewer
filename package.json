@@ -1,0 +1,215 @@
+{
+  "name": "warc-viewer",
+  "displayName": "WARC Viewer",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "warc-viewer-dev",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#10253d",
+    "theme": "dark"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "warc",
+    "warc.gz",
+    "Common Crawl",
+    "web archive",
+    "gzip",
+    "HTML",
+    "WET",
+    "WAT",
+    "JSONL",
+    "dataset",
+    "Remote SSH",
+    "warcio"
+  ],
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "%virtual%"
+    }
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "warcViewer.archive",
+        "displayName": "WARC Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.warc"
+          },
+          {
+            "filenamePattern": "*.warc.gz"
+          },
+          {
+            "filenamePattern": "*.warc.wet"
+          },
+          {
+            "filenamePattern": "*.warc.wet.gz"
+          },
+          {
+            "filenamePattern": "*.warc.wat"
+          },
+          {
+            "filenamePattern": "*.warc.wat.gz"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "warcViewer.open",
+        "title": "%open%",
+        "category": "WARC Viewer"
+      },
+      {
+        "command": "warcViewer.sample",
+        "title": "%sample%",
+        "category": "WARC Viewer"
+      },
+      {
+        "command": "warcViewer.clearCache",
+        "title": "%clearCache%",
+        "category": "WARC Viewer"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "warcViewer.open",
+          "when": "resourceFilename =~ /\\.warc(\\.(wet|wat))?(\\.gz)?$/i",
+          "group": "navigation@60"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "WARC Viewer",
+      "properties": {
+        "warcViewer.pageSize": {
+          "type": "integer",
+          "default": 50,
+          "minimum": 10,
+          "maximum": 250,
+          "description": "%pageSize%"
+        },
+        "warcViewer.previewKiB": {
+          "type": "integer",
+          "default": 512,
+          "minimum": 16,
+          "maximum": 4096,
+          "description": "%previewKiB%"
+        },
+        "warcViewer.cacheIndex": {
+          "type": "boolean",
+          "default": true,
+          "description": "%cacheIndex%",
+          "scope": "machine"
+        },
+        "warcViewer.interfaceLanguage": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "en",
+            "zh-CN"
+          ],
+          "description": "%locale%"
+        },
+        "warcViewer.analysisFields": {
+          "type": "object",
+          "description": "%fields%",
+          "default": {},
+          "additionalProperties": false,
+          "properties": {
+            "recordId": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "offset": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "innerOffset": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "language": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "apo": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "clean": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "duplicate": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "quality": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "tokens": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "npm run build && node scripts/test.mjs",
+    "test:host": "node scripts/host.mjs",
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "release": "npm test && node scripts/release.mjs",
+    "sample": "node scripts/sample.mjs",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.mjs\" \"tests/**/*.ts\" \"media/*.css\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "1.106.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 105,
+    "trailingComma": "all"
+  }
+}

@@ -1,0 +1,13 @@
+**/*
+!package.json
+!package.nls*.json
+!README.md
+!CHANGELOG.md
+!LICENSE.txt
+!media/icon.png
+!media/viewer.css
+!dist/extension.js
+!dist/worker.js
+!dist/viewer.js
+!samples/demo.warc.gz
+!samples/demo.analysis.jsonl
